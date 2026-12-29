@@ -3,15 +3,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>What fitted on 16 GB and 96 GB</title>
-<link rel="stylesheet" href="../style.css"></head><body><main>
-<p><a href="../">&larr; All compute &amp; infra notes</a></p>
+<link rel="stylesheet" href="../style.css"></head><body>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<main>
+<p><a href="../">&larr; all notes</a></p>
 
 <h1>What fitted on 16 GB and on 96 GB</h1>
-<p>2026-12-19 to 12-28. RTX 5070 Ti (16 GB VRAM, about 30 GB host RAM) and RTX PRO 6000 (96 GB VRAM).</p>
+<p class="meta">2026-12-19 to 12-28</p>
+<p>RTX 5070 Ti (16 GB VRAM, about 30 GB host RAM) and RTX PRO 6000 (96 GB VRAM).</p>
 
 <h2>16 GB: verl PPO, Qwen2.5-0.5B, did not fit</h2>
 <p>Settings as on the 96 GB card (batch 256, response length 256), five 3-step attempts.</p>
-<table>
+<table class="text">
 <tr><th>Change</th><th>Result</th></tr>
 <tr><td>Default Ray worker counts</td><td>Killed for <em>host</em> RAM (28.5 of 29.9 GB); GPU peak only 8.6 GB</td></tr>
 <tr><td>2 agent-loop, reward and storage workers</td><td>CUDA out of memory in <code>update_actor</code></td></tr>

@@ -3,11 +3,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Setup and long-run pitfalls</title>
-<link rel="stylesheet" href="../style.css"></head><body><main>
-<p><a href="../">&larr; All compute &amp; infra notes</a></p>
+<link rel="stylesheet" href="../style.css"></head><body>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<main>
+<p><a href="../">&larr; all notes</a></p>
 
 <h1>Setup and long-run pitfalls</h1>
-<p>2026-12-19 to 12-26. Things that cost me time, with the fix.</p>
+<p class="meta">2026-12-19 to 12-26</p>
+<p>Things that cost me time, with the fix.</p>
 
 <h2>Drivers and OS</h2>
 <ul>
@@ -19,10 +22,9 @@
 
 <h2>Unattended runs</h2>
 <ul>
-<li><strong>The PID file held the wrapper's PID.</strong> <code>kill</code> missed the server, the old critic model kept running, and the next evaluation used the wrong one. All of it had to be rerun.</li>
+<li><strong>The PID file held the wrapper's PID.</strong> <code>kill</code> missed the server, the old critic model kept running, and the next evaluation used the wrong one. The three affected evaluation runs were invalid and had to be rerun.</li>
 <li><strong>A hidden network dependency.</strong> One missing Hugging Face config file made every route fail once the network cable was unplugged. Cache everything and set <code>HF_HUB_OFFLINE=1</code> before the run.</li>
 <li><strong><code>EXIT 0</code> that meant nothing:</strong> my wrapper printed the exit status of the preceding <code>echo</code>, not of the job.</li>
-<li><strong>A script without execute permission</strong> ran nothing for 7 minutes while I believed it was running. Check the log and GPU use right after launch.</li>
 </ul>
 <footer><p>Work-in-progress notes, not peer reviewed. Written up from my work logs with an AI coding
 assistant (Claude Code). These are observations on my own two machines, not general compatibility statements.

@@ -3,17 +3,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>verl on WSL2 vs native Ubuntu</title>
-<link rel="stylesheet" href="../style.css"></head><body><main>
-<p><a href="../">&larr; All compute &amp; infra notes</a></p>
+<link rel="stylesheet" href="../style.css"></head><body>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<main>
+<p><a href="../">&larr; all notes</a></p>
 
 <h1>verl failed on WSL2 and ran on native Ubuntu</h1>
-<p>2026-12-19. One 96 GB RTX PRO 6000 (Blackwell). Task: verl PPO on GSM8K with Qwen2.5-0.5B-Instruct (actor and critic), in Docker.</p>
+<p class="meta">2026-12-19</p>
+<p>One 96 GB RTX PRO 6000 (Blackwell). Task: verl PPO on GSM8K with Qwen2.5-0.5B-Instruct (actor and critic), in Docker.</p>
 <p><strong>Summary.</strong> No configuration I tried completed a single training step on Windows 11 + WSL2.
 After I replaced the OS with Ubuntu 24.04, all 58 steps ran. The driver version changed at the same time,
 so this does not isolate WSL2 as the cause.</p>
 
 <h2>What failed on WSL2</h2>
-<table>
+<table class="text">
 <tr><th>Setup</th><th>Symptom</th><th>Workaround tried</th></tr>
 <tr><td>verl v0.6.1, vLLM 0.11 image, driver 572.83</td><td><code>CUDA driver error: unknown error</code> in FSDP <code>lazy_init</code> when switching to rollout (0/58 steps)</td><td><code>free_cache_engine=False</code>, <code>CUDA_LAUNCH_BLOCKING=1</code>, <code>rollout.enforce_eager=True</code>: no change</td></tr>
 <tr><td>Same, driver 581.57, <code>NCCL_CUMEM_ENABLE=0</code></td><td>Same error</td><td>&mdash;</td></tr>

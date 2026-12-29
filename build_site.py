@@ -6,7 +6,9 @@ HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{title}</title>
-<link rel="stylesheet" href="{root}style.css"></head><body><main>
+<link rel="stylesheet" href="{root}style.css"></head><body>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<main>
 """
 FOOT = """<footer><p>Work-in-progress notes, not peer reviewed. Written up from my work logs with an AI coding
 assistant (Claude Code). These are observations on my own two machines, not general compatibility statements.
@@ -17,17 +19,18 @@ def page(path, title, body, root="../"):
     p = pathlib.Path(path); p.parent.mkdir(exist_ok=True)
     p.write_text(HEAD.format(title=title, root=root) + body + FOOT)
 
-BACK = '<p><a href="../">&larr; All compute &amp; infra notes</a></p>\n'
+BACK = '<p><a href="../">&larr; all notes</a></p>\n'
 
 page("verl-wsl2/index.html", "verl on WSL2 vs native Ubuntu", BACK + """
 <h1>verl failed on WSL2 and ran on native Ubuntu</h1>
-<p>2026-12-19. One 96 GB RTX PRO 6000 (Blackwell). Task: verl PPO on GSM8K with Qwen2.5-0.5B-Instruct (actor and critic), in Docker.</p>
+<p class="meta">2026-12-19</p>
+<p>One 96 GB RTX PRO 6000 (Blackwell). Task: verl PPO on GSM8K with Qwen2.5-0.5B-Instruct (actor and critic), in Docker.</p>
 <p><strong>Summary.</strong> No configuration I tried completed a single training step on Windows 11 + WSL2.
 After I replaced the OS with Ubuntu 24.04, all 58 steps ran. The driver version changed at the same time,
 so this does not isolate WSL2 as the cause.</p>
 
 <h2>What failed on WSL2</h2>
-<table>
+<table class="text">
 <tr><th>Setup</th><th>Symptom</th><th>Workaround tried</th></tr>
 <tr><td>verl v0.6.1, vLLM 0.11 image, driver 572.83</td><td><code>CUDA driver error: unknown error</code> in FSDP <code>lazy_init</code> when switching to rollout (0/58 steps)</td><td><code>free_cache_engine=False</code>, <code>CUDA_LAUNCH_BLOCKING=1</code>, <code>rollout.enforce_eager=True</code>: no change</td></tr>
 <tr><td>Same, driver 581.57, <code>NCCL_CUMEM_ENABLE=0</code></td><td>Same error</td><td>&mdash;</td></tr>
@@ -52,11 +55,12 @@ about 17 minutes of wall time. The PPO vs GRPO comparison run on this setup is i
 
 page("fitting-in-vram/index.html", "What fitted on 16 GB and 96 GB", BACK + """
 <h1>What fitted on 16 GB and on 96 GB</h1>
-<p>2026-12-19 to 12-28. RTX 5070 Ti (16 GB VRAM, about 30 GB host RAM) and RTX PRO 6000 (96 GB VRAM).</p>
+<p class="meta">2026-12-19 to 12-28</p>
+<p>RTX 5070 Ti (16 GB VRAM, about 30 GB host RAM) and RTX PRO 6000 (96 GB VRAM).</p>
 
 <h2>16 GB: verl PPO, Qwen2.5-0.5B, did not fit</h2>
 <p>Settings as on the 96 GB card (batch 256, response length 256), five 3-step attempts.</p>
-<table>
+<table class="text">
 <tr><th>Change</th><th>Result</th></tr>
 <tr><td>Default Ray worker counts</td><td>Killed for <em>host</em> RAM (28.5 of 29.9 GB); GPU peak only 8.6 GB</td></tr>
 <tr><td>2 agent-loop, reward and storage workers</td><td>CUDA out of memory in <code>update_actor</code></td></tr>
@@ -81,7 +85,8 @@ running at the same time, and JIT compilation included.</p>
 
 page("pitfalls/index.html", "Setup and long-run pitfalls", BACK + """
 <h1>Setup and long-run pitfalls</h1>
-<p>2026-12-19 to 12-26. Things that cost me time, with the fix.</p>
+<p class="meta">2026-12-19 to 12-26</p>
+<p>Things that cost me time, with the fix.</p>
 
 <h2>Drivers and OS</h2>
 <ul>
@@ -93,20 +98,18 @@ page("pitfalls/index.html", "Setup and long-run pitfalls", BACK + """
 
 <h2>Unattended runs</h2>
 <ul>
-<li><strong>The PID file held the wrapper's PID.</strong> <code>kill</code> missed the server, the old critic model kept running, and the next evaluation used the wrong one. All of it had to be rerun.</li>
+<li><strong>The PID file held the wrapper's PID.</strong> <code>kill</code> missed the server, the old critic model kept running, and the next evaluation used the wrong one. The three affected evaluation runs were invalid and had to be rerun.</li>
 <li><strong>A hidden network dependency.</strong> One missing Hugging Face config file made every route fail once the network cable was unplugged. Cache everything and set <code>HF_HUB_OFFLINE=1</code> before the run.</li>
 <li><strong><code>EXIT 0</code> that meant nothing:</strong> my wrapper printed the exit status of the preceding <code>echo</code>, not of the job.</li>
-<li><strong>A script without execute permission</strong> ran nothing for 7 minutes while I believed it was running. Check the log and GPU use right after launch.</li>
 </ul>
 """)
 
 page("index.html", "Compute & infra notes", """
 <h1>Compute &amp; infra notes</h1>
 <p>Getting RL training and evaluation to run on two local GPU machines: what broke, how I narrowed it down, and what remains unexplained.</p>
-<ul>
-<li><a href="verl-wsl2/">verl failed on WSL2 and ran on native Ubuntu</a></li>
-<li><a href="fitting-in-vram/">What fitted on 16 GB and on 96 GB</a></li>
-<li><a href="pitfalls/">Setup and long-run pitfalls</a></li>
+<ul class="entries">
+<li><a href="verl-wsl2/">2026-12-19</a> &mdash; verl failed on WSL2 and ran on native Ubuntu</li>
+<li><a href="fitting-in-vram/">2026-12-19 to 12-28</a> &mdash; What fitted on 16 GB and on 96 GB</li>
+<li><a href="pitfalls/">2026-12-19 to 12-26</a> &mdash; Setup and long-run pitfalls</li>
 </ul>
-<p><a href="https://createcentury.github.io/">&larr; Home</a></p>
 """, root="")

@@ -74,7 +74,7 @@ page("fitting-in-vram/index.html", "What fitted on 16 GB and 96 GB", BACK + """
 <ul>
 <li>verl GRPO with full-parameter 8B and 12B models ran out of memory (FSDP actor about 61 GB plus vLLM), also with <code>param_offload</code>.</li>
 <li>Gemma-3-12B with LoRA (rank 32) ran, peak 67 GB, about 58 s per step in a 3-step smoke test.</li>
-<li>A 27B critic model served next to a driving policy needed 63&ndash;70 GB. Two evaluation slots did not fit; with one slot a later run still ran out of memory until <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> was set.</li>
+<li>A 27B critic model served next to a driving policy needed 53&ndash;70 GB. Two evaluation slots did not fit; with one slot a later run still ran out of memory until <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> was set.</li>
 </ul>
 
 <h2>Parallel small jobs were not faster</h2>

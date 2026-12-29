@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>verl on WSL2 vs native Ubuntu</title>
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p><a href="../">&larr; All compute &amp; infra notes</a></p>
+
+<h1>verl failed on WSL2 and ran on native Ubuntu</h1>
+<p>2026-12-19. One 96 GB RTX PRO 6000 (Blackwell). Task: verl PPO on GSM8K with Qwen2.5-0.5B-Instruct (actor and critic), in Docker.</p>
+<p><strong>Summary.</strong> No configuration I tried completed a single training step on Windows 11 + WSL2.
+After I replaced the OS with Ubuntu 24.04, all 58 steps ran. The driver version changed at the same time,
+so this does not isolate WSL2 as the cause.</p>
+
+<h2>What failed on WSL2</h2>
+<table>
+<tr><th>Setup</th><th>Symptom</th><th>Workaround tried</th></tr>
+<tr><td>verl v0.6.1, vLLM 0.11 image, driver 572.83</td><td><code>CUDA driver error: unknown error</code> in FSDP <code>lazy_init</code> when switching to rollout (0/58 steps)</td><td><code>free_cache_engine=False</code>, <code>CUDA_LAUNCH_BLOCKING=1</code>, <code>rollout.enforce_eager=True</code>: no change</td></tr>
+<tr><td>Same, driver 581.57, <code>NCCL_CUMEM_ENABLE=0</code></td><td>Same error</td><td>&mdash;</td></tr>
+<tr><td>verl main, vLLM 0.24 image</td><td><code>TransferQueue total_storage_size</code> is null</td><td>Set <code>++transfer_queue.backend.SimpleStorage.total_storage_size=4096</code>: fixed</td></tr>
+<tr><td>same</td><td><code>ncclUnhandledCudaError</code></td><td><code>NCCL_CUMEM_ENABLE=0</code>: fixed</td></tr>
+<tr><td>same</td><td><code>cuMemCreate</code> fails in vLLM sleep mode (<code>cumem_allocator.cpp:211</code>), reported as out of memory although it was not one</td><td><code>enable_sleep_mode=False</code>: gets further</td></tr>
+<tr><td>verl <code>ce195c9</code>, vLLM 0.24 image</td><td><code>CUDA error: invalid resource handle</code> in the vLLM worker</td><td>none found</td></tr>
+</table>
+
+<h2>Isolating it</h2>
+<p>In the vLLM 0.11 image, a standalone script (torch allocation, then vLLM generation in eager mode, with CUDA graphs and
+with sleep mode, then torch allocation again) passed. The first error therefore appeared only on verl's in-process
+FSDP + vLLM path, not with vLLM alone. I did not repeat this test with the vLLM 0.24 image.</p>
+<p>My guess for the last error is CUDA IPC weight synchronisation under WSL2. I did not verify it.</p>
+
+<h2>On native Ubuntu</h2>
+<p>Same verl commit and image, driver 620.73.04. None of the WSL2 workarounds was set; only the
+<code>total_storage_size</code> override stayed. Validation accuracy went from 0.000 (step 10) to 0.460 (step 58),
+about 17 minutes of wall time. The PPO vs GRPO comparison run on this setup is in the
+<a href="https://createcentury.github.io/experiment-notes/2026-12-19/">experiment note</a>.</p>
+<footer><p>Work-in-progress notes, not peer reviewed. Written up from my work logs with an AI coding
+assistant (Claude Code). These are observations on my own two machines, not general compatibility statements.
+Corrections welcome.</p></footer></main></body></html>

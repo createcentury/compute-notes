@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>What fitted on 16 GB and 96 GB</title>
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p><a href="../">&larr; All compute &amp; infra notes</a></p>
+
+<h1>What fitted on 16 GB and on 96 GB</h1>
+<p>2026-12-19 to 12-28. RTX 5070 Ti (16 GB VRAM, about 30 GB host RAM) and RTX PRO 6000 (96 GB VRAM).</p>
+
+<h2>16 GB: verl PPO, Qwen2.5-0.5B, did not fit</h2>
+<p>Settings as on the 96 GB card (batch 256, response length 256), five 3-step attempts.</p>
+<table>
+<tr><th>Change</th><th>Result</th></tr>
+<tr><td>Default Ray worker counts</td><td>Killed for <em>host</em> RAM (28.5 of 29.9 GB); GPU peak only 8.6 GB</td></tr>
+<tr><td>2 agent-loop, reward and storage workers</td><td>CUDA out of memory in <code>update_actor</code></td></tr>
+<tr><td>Offload keys with a wrong critic path</td><td>Config error. The working keys are <code>critic.fsdp.param_offload</code> / <code>optimizer_offload</code></td></tr>
+<tr><td>vLLM memory fraction 0.2 + offload</td><td>vLLM: no memory for KV cache blocks</td></tr>
+<tr><td>Fraction 0.3 + offload</td><td>Stuck at step 0, Ray killing workers for host RAM</td></tr>
+</table>
+<p>Offload moved the problem from VRAM to host RAM. GRPO, smaller batches and LoRA were not tried in verl here.</p>
+
+<h2>96 GB: larger models</h2>
+<ul>
+<li>verl GRPO with full-parameter 8B and 12B models ran out of memory (FSDP actor about 61 GB plus vLLM), also with <code>param_offload</code>.</li>
+<li>Gemma-3-12B with LoRA (rank 32) ran, peak 67 GB, about 58 s per step in a 3-step smoke test.</li>
+<li>A 27B critic model served next to a driving policy needed 63&ndash;70 GB. Two evaluation slots did not fit; with one slot a later run still ran out of memory until <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> was set.</li>
+</ul>
+
+<h2>Parallel small jobs were not faster</h2>
+<p>Four JAX offline-RL trainings sharing the card (memory fraction 0.22 each, peak about 88 GB) took about 227 s,
+against about 207 s estimated for the same work run one after another. One measurement, with a dataset download
+running at the same time, and JIT compilation included.</p>
+<footer><p>Work-in-progress notes, not peer reviewed. Written up from my work logs with an AI coding
+assistant (Claude Code). These are observations on my own two machines, not general compatibility statements.
+Corrections welcome.</p></footer></main></body></html>

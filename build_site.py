@@ -7,7 +7,7 @@ HEAD = """<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <title>{title}</title>
 <link rel="stylesheet" href="{root}style.css"></head><body>
-<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">Study notes</a></nav>
 <main>
 """
 FOOT = """<footer><p>Work-in-progress notes, not peer reviewed. Written up from my work logs with an AI coding

@@ -25,7 +25,7 @@ page("verl-wsl2/index.html", "verl on WSL2 vs native Ubuntu", BACK + """
 <h1>verl failed on WSL2 and ran on native Ubuntu</h1>
 <p class="meta">2026-12-19</p>
 <p>One 96 GB RTX PRO 6000 (Blackwell). Task: verl PPO on GSM8K with Qwen2.5-0.5B-Instruct (actor and critic), in Docker.</p>
-<p><strong>Summary.</strong> No configuration I tried completed a single training step on Windows 11 + WSL2.
+<p class="tldr"><strong>TL;DR.</strong> No configuration I tried completed a single training step on Windows 11 + WSL2.
 After I replaced the OS with Ubuntu 24.04, all 58 steps ran. The driver version changed at the same time,
 so this does not isolate WSL2 as the cause.</p>
 
@@ -56,6 +56,7 @@ about 17 minutes of wall time. The PPO vs GRPO comparison run on this setup is i
 page("fitting-in-vram/index.html", "What fitted on 16 GB and 96 GB", BACK + """
 <h1>What fitted on 16 GB and on 96 GB</h1>
 <p class="meta">2026-12-19 to 12-28</p>
+<p class="tldr"><strong>TL;DR.</strong> verl PPO with a 0.5B model did not fit 16 GB VRAM and 30 GB host RAM in five attempts. On 96 GB, full-parameter 8B/12B training did not fit, but a 12B LoRA did (peak 67 GB).</p>
 <p>RTX 5070 Ti (16 GB VRAM, about 30 GB host RAM) and RTX PRO 6000 (96 GB VRAM).</p>
 
 <h2>16 GB: verl PPO, Qwen2.5-0.5B, did not fit</h2>
@@ -86,6 +87,7 @@ running at the same time, and JIT compilation included.</p>
 page("pitfalls/index.html", "Setup and long-run pitfalls", BACK + """
 <h1>Setup and long-run pitfalls</h1>
 <p class="meta">2026-12-19 to 12-26</p>
+<p class="tldr"><strong>TL;DR.</strong> Fixes for driver and OS breakage, and for ways an unattended run silently did the wrong thing: a wrong PID, an uncached file, a misleading exit code.</p>
 <p>Things that cost me time, with the fix.</p>
 
 <h2>Drivers and OS</h2>

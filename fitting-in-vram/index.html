@@ -10,6 +10,7 @@
 
 <h1>What fitted on 16 GB and on 96 GB</h1>
 <p class="meta">2026-12-19 to 12-28</p>
+<p class="tldr"><strong>TL;DR.</strong> verl PPO with a 0.5B model did not fit 16 GB VRAM and 30 GB host RAM in five attempts. On 96 GB, full-parameter 8B/12B training did not fit, but a 12B LoRA did (peak 67 GB).</p>
 <p>RTX 5070 Ti (16 GB VRAM, about 30 GB host RAM) and RTX PRO 6000 (96 GB VRAM).</p>
 
 <h2>16 GB: verl PPO, Qwen2.5-0.5B, did not fit</h2>
